@@ -2807,8 +2807,12 @@ var qrcode = function() {
     var dev = deviceId.length > 8 ? deviceId.slice(0, 4) + '…' + deviceId.slice(-4) : deviceId;
     $('qrMeta').textContent = card + ' · ' + dev + (bron === 'share' ? ' · gedeeld' : '');
 
-    if (bron === 'form') {
+    // Ook bij een gedeelde link het profiel onthouden, zodat "zet op je
+    // beginscherm" op de telefoon daarna meteen de QR opent (zonder hash).
+    if (bron !== 'saved') {
       bewaarProfiel({ card: card, deviceId: deviceId, guidMode: guidMode, offset: offset });
+    }
+    if (bron === 'form') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// */ }
     }
     vernieuwQr();
