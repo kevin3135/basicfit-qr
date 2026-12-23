@@ -3056,6 +3056,20 @@ var qrcode = function() {
         var mode = ['auto', 'letters', 'digits'].indexOf(gedeeld.guidMode) === -1 ? 'auto' : gedeeld.guidMode;
         startQr(gedeeld.card, gedeeld.deviceId, mode, gedeeld.offset, 'share');
       }
+    } else {
+      // Geen gedeelde link: als er een profiel op dit toestel is opgeslagen,
+      // meteen de laatst gebruikte QR tonen (handig vanaf het beginscherm).
+      var profielen = leesProfielen();
+      if (profielen.length) {
+        var p = profielen[0];
+        var pmode = ['auto', 'letters', 'digits'].indexOf(p.guidMode) === -1 ? 'auto' : p.guidMode;
+        var poffset = typeof p.offset === 'number' ? p.offset : DEFAULT_OFFSET;
+        $('card').value = p.card;
+        $('device').value = p.deviceId;
+        $('guidMode').value = pmode;
+        $('offset').value = String(poffset);
+        startQr(p.card, p.deviceId, pmode, poffset, 'saved');
+      }
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

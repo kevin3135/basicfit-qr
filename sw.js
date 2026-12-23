@@ -1,6 +1,6 @@
 /* Offline-cache voor de Basic-Fit QR-generator.
    Eenmaal geopend op een https-adres (of localhost) blijft de app werken zonder internet. */
-var CACHE = 'bfqr-v1';
+var CACHE = 'bfqr-v2';
 var ASSETS = [
   './',
   './index.html',

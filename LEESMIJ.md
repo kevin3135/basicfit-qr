@@ -20,11 +20,13 @@ basicfit-qr/
    te gaan. Kopieer die **volledige URL uit de adresbalk** en plak hem in het
    zwarte venster.
 4. De helper haalt je gegevens op, laat zien wat Basic-Fit teruggeeft en opent
-   `index.html` met de QR-code. Klaar.
+   je online pagina (`https://kevin3135.github.io/basicfit-qr/`) met de QR-code
+   er direct in. Klaar.
 
-Daarna heb je `index.html` niet meer via de helper te openen: je kunt het bestand
-zelf openen, of de online versie gebruiken (zie "Delen"). Je pasnummer en
-device-ID staan dan opgeslagen in de browser.
+De online pagina staat op **https://kevin3135.github.io/basicfit-qr/** (GitHub
+Pages, repo `kevin3135/basicfit-qr`). Zet die op je telefoon op het beginscherm;
+de generator onthoudt je gegevens op dat toestel en opent de volgende keer
+meteen je laatst gebruikte QR.
 
 ## Zonder helper: zelf invullen
 
@@ -38,22 +40,20 @@ Klik **Toon QR-code**. De code vernieuwt elke 5 seconden. Tik op de QR (of op
 
 ## Delen met iemand (makkelijkste manier)
 
-1. Open de QR-code (via `login.bat` of door `index.html` te openen).
-2. Tik op **Deel**. Er wordt een link gekopieerd (of je deelt hem direct via het
-   deelmenu van je telefoon).
+1. Open de QR-code (via `login.bat`, of open je online pagina).
+2. Tik op **Deel** (of kopieer de `Deellink` uit het venster van `login.bat`).
 3. Stuur die link via WhatsApp naar wie toegang moet krijgen. Diegene opent de
    link en ziet meteen de draaiende QR-code – zonder in te loggen of iets te
    installeren.
 
 Welke link krijg je?
 
-- Open je `index.html` gewoon vanaf je computer (`file://`), dan is de Deel-link
+- Vanaf je online pagina (`https://kevin3135.github.io/basicfit-qr/`) is de
+  Deel-link je eigen adres: `https://kevin3135.github.io/basicfit-qr/#c=V012345678&d=…`.
+- Open je `index.html` lokaal vanaf je computer (`file://`), dan is de Deel-link
   een link naar de online generator `https://kurbutoke.github.io/Basic/?card=…&device=…`
-  met jouw gegevens erin. Je hebt dus **geen eigen hosting nodig**.
-- Host je de map zelf online (bijv. GitHub Pages of Netlify Drop), dan verwijst
-  **Deel** naar jouw eigen adres: `https://…/#c=V012345678&d=…`. Dat is alleen
-  nodig als je de pagina als app op je beginscherm wilt zetten en offline wilt
-  gebruiken (service worker).
+  met jouw gegevens erin.
+- `login.bat` print tegenwoordig de eerstgenoemde link (jouw eigen GitHub-pagina).
 
 Let op:
 
