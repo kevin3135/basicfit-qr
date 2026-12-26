@@ -95,29 +95,46 @@ De oude truc (device-ID uit de login-URL vissen) werkt sinds 2026 niet meer: de
 login-URL bevat alleen nog `card-Number`. De nieuwste Basic-Fit-app (1.100) maakt
 een eigen toestel-ID (`J` + 36 hex) en stuurt die als headers `Device-Id` en
 `Secure-Device-Id` mee naar `/api/member/info`. De helper doet hetzelfde als de
-open-source app **Basic-FOSS** (peildatum nov 2026) en gebruikt daarna dat ID
-(of het ID dat de server noemt als er nog gewisseld moet worden).
+open-source app **Basic-FOSS** (peildatum nov 2026).
+
+**Belangrijk (zo werkt QR-toegang echt):** Basic-Fit geeft pas QR-toegang
+(`"hasQrAccess": true`, `"shouldSwap": false`) als jouw device-ID als het actieve
+QR-toestel staat. De officiële app doet daarvoor bij "Activeer QR-code" een
+`POST /api/member/deviceInfo` met het device-ID. De helper doet dat nu ook
+automatisch zodra Basic-Fit zegt dat de QR-toegang nog niet actief is. Hij laat
+in het venster zien:
+
+```
+QR-toegang : actief (zojuist geactiveerd)
+qrState    : {"hasQrAccess": true, "shouldSwap": false, ...}
+```
+
+Als `QR-toegang` op `actief` staat, werkt de generator (en de Deel-link).
 
 Let op: Basic-Fit koppelt je QR aan **één actief toestel-ID** en beperkt het
-aantal toestelwissels (genoemd wordt 2 per 6 maanden). Als je de officiële app en
-de generator door elkaar gebruikt, kan een van de twee om een wissel vragen.
-Test het een keer rustig in de club (neem je telefoon mee als back-up).
+aantal toestelwissels (genoemd wordt 2 per 6 maanden). Gebruik daarom één van
+de twee als je QR:
+
+- **De generator** (webapp/Deel-link) → laat de officiële app met rust. Druk je
+  in de officiële app toch op **Activeer QR-code** (of "Apparaat wijzigen"),
+  dan kiest Basic-Fit weer je telefoon als actief toestel en doet de generator
+  het niet meer. Oplossing: dubbelklik opnieuw op `login.bat` (of run
+  `python haal_gegevens_op.py --opnieuw`); de helper zet het device-ID van de
+  generator dan automatisch terug.
+- **De officiële app** → dan heeft de generator een ander device-ID nodig; draai
+  `login.bat` opnieuw en deel de nieuwe Deel-link.
 
 Als de QR bij de poort niet werkt:
 
 1. **Klok**: zet op je telefoon "tijd automatisch" aan. De code bevat de tijd.
-2. **Geavanceerd**: probeer Tijdcorrectie `0` en/of Code-tekens `letters` of `cijfers`.
-3. **qrState bekijken**: draai `python haal_gegevens_op.py --opnieuw` (gebruikt je
-   opgeslagen refresh-token, je hoeft niet opnieuw in te loggen). Kijk naar de
-   regels `qrState` en `Device-ID volgens server`.
-   - Staat er `shouldSwap: true`, open dan één keer de officiële app (laat daar je
-     QR zien) en draai daarna opnieuw `--opnieuw`.
-   - Blijft het misgaan: geef het device-ID van je officiële app mee:
-     `python haal_gegevens_op.py --device-id <id>` (of vul het handmatig in bij
-     Geavanceerd/het formulier).
-4. **Officiële app als ijkpunt**: werkt de QR daar wel? Dan is je lidmaatschap en
-   QR-toegang in orde en zit het verschil in het device-ID.
-5. Werkt het token vernieuwen niet meer (`--opnieuw`): log gewoon opnieuw in met
+2. **Status controleren**: draai `python haal_gegevens_op.py --opnieuw` (gebruikt
+   je opgeslagen refresh-token, je hoeft niet opnieuw in te loggen). Kijk of
+   `QR-toegang` op `actief` staat. Staat er `NIET actief`, dan laat de helper
+   hierboven zien wat je moet doen (meestal: officiële app → QR-icoon → oud
+   toestel verwijderen via My Basic-Fit → daarna opnieuw `--opnieuw`).
+3. **Geavanceerd**: probeer Tijdcorrectie `0` en/of Code-tekens `letters` of
+   `cijfers`.
+4. Werkt het token vernieuwen niet meer (`--opnieuw`): log gewoon opnieuw in met
    `login.bat`.
 
 `gegevens.json` bevat je tokens en ID's; deel dit bestand niet. De generator
