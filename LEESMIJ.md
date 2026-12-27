@@ -72,14 +72,18 @@ De QR bevat:
 GM2:<pasnummer>:<guid>:<unix-tijd in seconden>:<hash>
 ```
 
-- `guid`: 3 willekeurige tekens. Basic-Fit gebruikt letters (`A–Z`) als je online
-  bent en cijfers (`0–9`) offline (`use_offline_guid`). De generator doet dat
-  automatisch; in **Geavanceerd** kun je het forceren.
+- `guid`: 3 willekeurige tekens, **vast voor de QR-sessie** (net als in de
+  officiële app: één guid per keer dat je de QR opent; alleen de tijd en hash
+  veranderen bij elke verversing). Basic-Fit gebruikt letters (`A–Z`) als je
+  online bent en cijfers (`0–9`) offline (`use_offline_guid`). De generator doet
+  dat automatisch; in **Geavanceerd** kun je het forceren.
 - `hash`: de **laatste 8 tekens** van
   `SHA-256(pasnummer + guid + tijd + deviceId)`, in hoofdletters (hex).
-- De tijd is `nu − 3 seconden` (net als de nieuwste Basic-FOSS-app); aan te passen
-  via **Tijdcorrectie** in Geavanceerd.
-- Vernieuwen: elke 5000 ms; foutcorrectie `M`.
+- De tijd is `nu − 3 seconden` (net als de nieuwste Basic-FOSS-app; de officiële
+  app gebruikt de servertijd); aan te passen via **Tijdcorrectie** in Geavanceerd.
+- Vernieuwen: elke 5000 ms; foutcorrectie `M`. De officiële app gebruikt
+  momenteel 10000 ms (Remote Config `qr_code_configuration.refreshTime`) en
+  dezelfde vaste guid per scherm.
 
 Getest:
 
@@ -92,7 +96,7 @@ Getest:
 ## Device-ID: waarom de helper, en als de QR niet werkt
 
 De oude truc (device-ID uit de login-URL vissen) werkt sinds 2026 niet meer: de
-login-URL bevat alleen nog `card-Number`. De nieuwste Basic-Fit-app (1.100) maakt
+login-URL bevat alleen nog `card-Number`. De nieuwste Basic-Fit-app (1.102.1) maakt
 een eigen toestel-ID (`J` + 36 hex) en stuurt die als headers `Device-Id` en
 `Secure-Device-Id` mee naar `/api/member/info`. De helper doet hetzelfde als de
 open-source app **Basic-FOSS** (peildatum nov 2026).

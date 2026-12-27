@@ -222,7 +222,7 @@
 
     <p class="note"><strong>Delen:</strong> open een code en tik op <em>Deel</em>. Je krijgt een link die je kunt sturen; de ontvanger ziet direct de draaiende QR-code. Deel de link alleen met iemand die je toegang wilt geven.</p>
 
-    <footer>Onofficieel hulpmiddel · niet verbonden aan Basic-Fit · gebruik op eigen risico</footer>
+    <footer>Onofficieel hulpmiddel · niet verbonden aan Basic-Fit · gebruik op eigen risico<span id="buildTag"></span></footer>
   </section>
 
   <section id="qrview" hidden aria-label="Toegangs-QR-code">
@@ -2561,6 +2561,7 @@ var qrcode = function() {
 
   var REFRESH_MS = 5000;
   var DEFAULT_OFFSET = -3;
+  var BUILD = '1.1';
   var STORAGE_KEY = 'bfqr_profiles_v1';
   var MAX_PROFILES = 10;
 
@@ -2568,6 +2569,7 @@ var qrcode = function() {
     card: '',
     deviceId: '',
     guidMode: 'auto',
+    guid: '',
     offset: DEFAULT_OFFSET,
     payload: '',
     cycleStart: 0,
@@ -2676,8 +2678,10 @@ var qrcode = function() {
     return guid;
   }
 
-  function maakPayload(card, deviceId, guidMode, offsetSeconds, nowMs) {
-    var guid = maakGuid(guidMode);
+  function maakPayload(card, deviceId, guidMode, offsetSeconds, nowMs, vasteGuid) {
+    // Net als in de officiele app hoort de guid bij de QR-sessie (een vaste
+    // waarde zolang je het QR-scherm open hebt), niet bij elke verversing.
+    var guid = vasteGuid || maakGuid(guidMode);
     var iat = Math.floor((typeof nowMs === 'number' ? nowMs : Date.now()) / 1000) + offsetSeconds;
     var hash = sha256Hex(card + guid + iat + deviceId).slice(-8).toUpperCase();
     return 'GM2:' + card + ':' + guid + ':' + iat + ':' + hash;
@@ -2799,6 +2803,9 @@ var qrcode = function() {
     state.deviceId = deviceId;
     state.guidMode = guidMode;
     state.offset = offset;
+    // Nieuwe QR-sessie (pagina geopend, profiel gekozen of gedeelde link):
+    // kies een nieuwe vaste guid. Alleen iat/hash veranderen bij het verversen.
+    state.guid = maakGuid(guidMode);
 
     $('setup').hidden = true;
     $('qrview').hidden = false;
@@ -2821,7 +2828,7 @@ var qrcode = function() {
   function vernieuwQr() {
     stopTimer();
     if (!state.card) return;
-    state.payload = maakPayload(state.card, state.deviceId, state.guidMode, state.offset, Date.now());
+    state.payload = maakPayload(state.card, state.deviceId, state.guidMode, state.offset, Date.now(), state.guid);
     state.cycleStart = performance.now();
     tekenQr();
     $('payload').textContent = state.payload;
@@ -2847,7 +2854,7 @@ var qrcode = function() {
 
   function updateCountdown() {
     var over = Math.max(0, Math.ceil((state.cycleStart + REFRESH_MS - performance.now()) / 1000));
-    $('countdown').textContent = 'Nieuwe code over ' + over + ' s';
+    $('countdown').textContent = 'Nieuwe code over ' + over + ' s \u00b7 v' + BUILD;
   }
 
   function tick() {
@@ -2969,6 +2976,7 @@ var qrcode = function() {
 
   function init() {
     toonProfielen();
+    $('buildTag').textContent = ' \u00b7 versie ' + BUILD;
 
     $('form').addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -3078,7 +3086,14 @@ var qrcode = function() {
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () { /* offline-cache niet essentieel */ });
+        var hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (hadController) { location.reload(); return; }
+          hadController = true;
+        });
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          reg.update().catch(function () { /* niets */ });
+        }).catch(function () { /* offline-cache niet essentieel */ });
       });
     }
   }
@@ -3088,7 +3103,7 @@ var qrcode = function() {
     sha256Hex: sha256Hex,
     maakPayload: maakPayload,
     maakGuid: maakGuid,
-    versie: '1.0'
+    versie: BUILD
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
